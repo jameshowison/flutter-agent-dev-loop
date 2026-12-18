@@ -1,0 +1,28 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/parallel_session_check.sh",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "matcher": "clear|prompt_input_exit|logout",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "d=\"$CLAUDE_PROJECT_DIR\"; [ -d \"$d\" ] || d=\"${d%/.claude/worktrees/*}\"; exec \"$d\"/.claude/hooks/session_end_cleanup.sh",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}

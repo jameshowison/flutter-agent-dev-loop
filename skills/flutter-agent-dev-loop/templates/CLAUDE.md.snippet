@@ -1,0 +1,68 @@
+<!--
+Paste into the project's CLAUDE.md and fill in every <placeholder>. Keep it to
+facts about THIS environment and traps found here; the general method lives in
+the flutter-agent-dev-loop skill. Delete lines that don't apply. When you find
+a new trap, add one line here with the date and what it cost.
+-->
+
+## Running the app (flutter-agent-dev-loop)
+
+Load the `flutter-agent-dev-loop` skill before running, reloading or verifying
+the app. This section holds this project's facts; where it and the skill
+disagree, this section wins.
+
+- **Never** launch with a bare `flutter run`, or with a device-orchestrator
+  plugin or tool: they don't know the fifo pattern. Use
+  `bash scripts/dev_run.sh <device>`, which prints the pipe, log and expected
+  build stamp.
+- Before every reload: `bash scripts/gen_build_info.sh`, then `echo r > <pipe>`,
+  then read the stamp back from the app (`Text` with key `build_stamp`, shown
+  in <where: e.g. the home AppBar subtitle>).
+- Stop only your own run: `bash scripts/dev_stop.sh --fifo <pipe>` (or
+  `echo q > <pipe>`). Never `pkill` flutter, dart or sleep.
+
+### Targets (by name, never by UDID/serial)
+
+| Name | What | Use it for |
+|---|---|---|
+| `macos` / `linux` + `DEV_VIEWPORT=<w>x<h>` | desktop at device size | fastest inner loop |
+| `dev-iphone-se` | iOS Simulator, <model>, 375x667 | smallest phone layout |
+| `dev-ipad` | iOS Simulator, <model> | tablet layout |
+| `dev-android` | AVD, <profile>, <RAM> | Android, native UI via uiautomator |
+| `chrome` | web | web-specific checks |
+| `<physical device name>` | <model> | performance, store builds |
+
+- App id / bundle id: `<bundle-id>` (Android: `<application-id>`; they may differ).
+- Flavors: <none | list, and which is the default>.
+- Entry points: `lib/main.dart` <plus any dev entry points under dev/>.
+
+### Seeing the app
+
+- Marionette: `marionette_flutter` <version> in pubspec, `marionette_mcp`
+  <same version> registered as MCP server `marionette`. Read the upstream skill
+  from the pinned package first (skill: references/marionette.md), then these
+  overrides:
+  - Connect: `grep "VM Service" <log> | tail -1`. The URI changes on every
+    cold launch.
+  - Logs: <read `<log>` | LogCollector configured>.
+  - Debug extensions (lib/debug/): `resetUi`, `openFiles`, `seedState`
+    (fixtures: <names>), `describeLayout`<, more>.
+- System UI this app shows: <permission prompts, pickers, share sheet ...>.
+  Pre-set: <e.g. `xcrun simctl privacy dev-iphone-se grant photos <bundle-id>`>.
+
+### Tests
+
+- `bash scripts/test_all.sh` runs everything; it must pass before every commit.
+- Guard tests: <no_network_test, asset catalog test, briefing drift test ...>.
+
+### Traps found here
+
+- <YYYY-MM-DD: one line per trap: what happened, how to avoid it>
+
+### Repo posture
+
+- `dart format`-clean; `test_all.sh` checks it. Platform code goes behind
+  façades (`*_io.dart` / `*_web.dart`). UI differences between platforms go in
+  `lib/ui/adaptive/`.
+- Design: <docs/DESIGN.md>. Open work: <PLAN.md>, pruned as items land.
+  Decisions go in commit messages.
